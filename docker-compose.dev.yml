@@ -1,10 +1,8 @@
 version: "3.9"
 
-# Desenvolvimento local: apenas PostgreSQL no Docker.
-# API, ETL e frontend rodam na sua máquina diretamente.
-#
-# Uso:
-#   docker compose -f docker-compose.dev.yml up -d
+# Ambiente de desenvolvimento: apenas PostgreSQL rodando local.
+# API e ETL rodam diretamente na máquina (fora do Docker).
+# Use: docker compose -f docker-compose.dev.yml up -d
 
 services:
   db:
@@ -12,8 +10,8 @@ services:
     container_name: fpa_db_dev
     restart: unless-stopped
     environment:
-      POSTGRES_DB:       financeiro_dw
-      POSTGRES_USER:     fpa_user
+      POSTGRES_DB: financeiro_dw
+      POSTGRES_USER: fpa_user
       POSTGRES_PASSWORD: ${DW_PASSWORD:-dev_password}
     ports:
       - "5432:5432"
