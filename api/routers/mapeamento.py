@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session, joinedload
 from api.auth.deps import get_current_user, require_admin_ou_gestor
 from api.db import get_db
 from api.models.dimensoes import DimContaSia
-from api.models.mapeamentos import MapeamentoContaSia, MapeamentoCentroCusto
+from api.models.mapeamento import MapeamentoContaSiaGerencial, MapeamentoCentroCustoSiaGerencial
 from api.models.usuario import Usuario
 from api.schemas.mapeamento import (
     ContaSiaResumo,

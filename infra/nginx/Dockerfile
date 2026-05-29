@@ -15,7 +15,7 @@ COPY frontend/ ./
 # ARGs podem ser sobrescritos no docker-compose (build.args)
 ARG VITE_API_URL=/api/v1
 ARG VITE_EMPRESA_CODEMP=1
-ENV VITE_API_URL=http://192.168.70.90/api/v1
+ENV VITE_API_URL=$VITE_API_URL
 ENV VITE_EMPRESA_CODEMP=$VITE_EMPRESA_CODEMP
 
 RUN npm run build

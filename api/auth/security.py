@@ -1,24 +1,13 @@
-"""
-Utilitários de segurança: hash de senha e tokens JWT.
-"""
-
 from datetime import datetime, timedelta, timezone
-
+import bcrypt
 from jose import JWTError, jwt
-from passlib.context import CryptContext
-
 from api.config import get_settings
 
-_pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-
 def hash_senha(senha: str) -> str:
-    return _pwd_context.hash(senha)
-
+    return bcrypt.hashpw(senha.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 def verificar_senha(senha: str, hash: str) -> bool:
-    return _pwd_context.verify(senha, hash)
-
+    return bcrypt.checkpw(senha.encode("utf-8"), hash.encode("utf-8"))
 
 def criar_token(payload: dict) -> str:
     settings = get_settings()
@@ -26,7 +15,6 @@ def criar_token(payload: dict) -> str:
     expira = datetime.now(timezone.utc) + timedelta(hours=settings.jwt_expire_hours)
     dados["exp"] = expira
     return jwt.encode(dados, settings.app_secret_key, algorithm=settings.jwt_algorithm)
-
 
 def decodificar_token(token: str) -> dict:
     settings = get_settings()

@@ -16,6 +16,7 @@ Create Date: 2026-05-01 00:00:00
 """
 
 from alembic import op
+from sqlalchemy import text
 
 revision = "003"
 down_revision = "002"
@@ -37,7 +38,7 @@ _NOME_MES_CASE = """
 def upgrade() -> None:
 
     # ── 1. v_lancamentos_detalhado ────────────────────────────────────────────
-    op.execute("""
+    op.execute(text("""
         CREATE OR REPLACE VIEW dw.v_lancamentos_detalhado AS
         SELECT
             lr.id,
@@ -72,10 +73,10 @@ def upgrade() -> None:
         JOIN  dw.dim_conta_sia       cs ON cs.id  = lr.id_conta_sia
         LEFT JOIN dw.dim_conta_gerencial cg ON cg.id = lr.id_conta_gerencial
         LEFT JOIN dw.dim_centro_custo    cc ON cc.id = lr.id_centro_custo
-    """)
+    """))
 
     # ── 2. v_comparativo_mensal ───────────────────────────────────────────────
-    op.execute("""
+    op.execute(text("""
         CREATE OR REPLACE VIEW dw.v_comparativo_mensal AS
         WITH realizado_agg AS (
             SELECT
@@ -136,10 +137,10 @@ def upgrade() -> None:
             AND r.id_centro_custo    = fo.id_centro_custo
             AND r.ano                = fo.ano
             AND r.mes                = fo.mes
-    """)
+    """))
 
     # ── 3. v_evolucao_mensal ─────────────────────────────────────────────────
-    op.execute("""
+    op.execute(text("""
         CREATE OR REPLACE VIEW dw.v_evolucao_mensal AS
         SELECT
             dt.ano,
@@ -159,10 +160,10 @@ def upgrade() -> None:
         WHERE lr.id_conta_gerencial IS NOT NULL
         GROUP BY dt.ano, dt.mes, dt.nome_mes, dt.trimestre,
                  e.id, e.nome, cg.tipo
-    """)
+    """))
 
     # ── 4. v_dre_anual ───────────────────────────────────────────────────────
-    op.execute("""
+    op.execute(text("""
         CREATE OR REPLACE VIEW dw.v_dre_anual AS
         WITH realizado_anual AS (
             SELECT
@@ -222,10 +223,10 @@ def upgrade() -> None:
         WHERE cg.ativa = true
           AND e.ativa  = true
           AND (o.valor_orcado IS NOT NULL OR r.valor_realizado IS NOT NULL)
-    """)
+    """))
 
     # ── 5. v_workflow_resumo ─────────────────────────────────────────────────
-    op.execute("""
+    op.execute(text("""
         CREATE OR REPLACE VIEW dw.v_workflow_resumo AS
         SELECT
             w.id,
@@ -257,10 +258,10 @@ def upgrade() -> None:
         FROM dw.workflow_orcamento w
         JOIN dw.dim_versao_orcamento v ON v.id = w.id_versao
         JOIN dw.dim_empresa           e ON  e.id = w.id_empresa
-    """)
+    """))
 
     # Garante que o metabase_reader tem acesso às novas views
-    op.execute("GRANT SELECT ON ALL TABLES IN SCHEMA dw TO metabase_reader")
+    op.execute(text("GRANT SELECT ON ALL TABLES IN SCHEMA dw TO metabase_reader"))
 
 
 def downgrade() -> None:

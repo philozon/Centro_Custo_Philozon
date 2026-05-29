@@ -8,13 +8,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     && rm -rf /var/lib/apt/lists/*
 
-# TODO: Instalar driver Firebird ODBC (IBPhoenix ou Firebird Project)
-# RUN apt-get install -y firebird-dev ...
-
-COPY requirements.txt .
+COPY etl/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY etl/ ./etl/
 
-# Por padrão, executa o pipeline do mês atual
-CMD ["python", "pipeline.py"]
+CMD ["python", "-m", "etl.pipeline"]

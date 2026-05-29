@@ -3,7 +3,7 @@
 Todos os lançamentos do SIA têm MOV_CECT = NULL, portanto
 id_centro_custo em fato_lancamento_realizado é sempre NULL.
 O realizado_agg original filtrava AND id_centro_custo IS NOT NULL,
-excluindo 100% dos lançamentos, e o JOIN exigia r.id_centro_custo = fo.id_centro_custo,
+excluindo 100%% dos lançamentos, e o JOIN exigia r.id_centro_custo = fo.id_centro_custo,
 que nunca casava com NULL — valor_realizado era sempre zero.
 
 Correção:
@@ -18,6 +18,7 @@ Create Date: 2026-05-25 00:00:00
 """
 
 from alembic import op
+from sqlalchemy import text
 
 revision = "004"
 down_revision = "003"
@@ -26,8 +27,9 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.execute("""
-        CREATE OR REPLACE VIEW dw.v_comparativo_mensal AS
+    op.execute(text("DROP VIEW IF EXISTS dw.v_comparativo_mensal"))
+    op.execute(text("""
+        CREATE VIEW dw.v_comparativo_mensal AS
         WITH realizado_agg AS (
             -- Agrega realizado por conta+empresa+período ignorando CC
             -- (MOV_CECT = NULL em todos os lançamentos do SIA)
@@ -89,14 +91,14 @@ def upgrade() -> None:
             v.id, v.nome, v.tipo,
             e.id, e.nome,
             cg.id, cg.codigo, cg.nome, cg.tipo, cg.natureza
-    """)
+    """))
 
-    op.execute("GRANT SELECT ON ALL TABLES IN SCHEMA dw TO metabase_reader")
+    op.execute(text("GRANT SELECT ON ALL TABLES IN SCHEMA dw TO metabase_reader"))
 
 
 def downgrade() -> None:
     # Restaura a versão original (com o bug de CC) — apenas para rollback de emergência
-    op.execute("""
+    op.execute(text("""
         CREATE OR REPLACE VIEW dw.v_comparativo_mensal AS
         WITH realizado_agg AS (
             SELECT
@@ -134,4 +136,4 @@ def downgrade() -> None:
             AND r.id_conta_gerencial = fo.id_conta_gerencial
             AND r.id_centro_custo = fo.id_centro_custo
             AND r.ano = fo.ano AND r.mes = fo.mes
-    """)
+    """))
